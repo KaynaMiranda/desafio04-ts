@@ -11,18 +11,36 @@ export class UserController {
     }
 
     createUser = (request: Request, response: Response): Response => {
-        const user = request.body
+        const { name, email } = request.body || {}
 
-        if(!user.name){
+        if (typeof name !== 'string' || !name.trim()) {
             return response.status(400).json({ message: 'Bad request! Name obrigatório'})
         }
 
-        this.userService.createUser(user.name, user.email)
+        if (typeof email !== 'string' || !email.trim()) {
+            return response.status(400).json({ message: 'Bad request! Email obrigatório'})
+        }
+
+        this.userService.createUser(name, email)
         return response.status(201).json({ message: 'Usuário criado'})
     }
 
     getAllUsers = (request: Request, response: Response) => {
         const users = this.userService.getAllUsers()
         return response.status(200).json( users )
-    } 
+    }
+
+    deleteUser = (request: Request, response: Response): Response => {
+        const { email } = request.params
+
+        if (!email || !email.trim()) {
+            return response.status(400).json({ message: 'Bad request! Email obrigatório' })
+        }
+
+        if (!this.userService.deleteUser(email)) {
+            return response.status(404).json({ message: 'Usuário não encontrado' })
+        }
+
+        return response.status(200).json({ message: 'Usuário deletado' })
+    }
 }
